@@ -16,15 +16,23 @@
           <tbody>
             <tr>
               <td>1</td>
-              <td>c</td>
+              <td>c y f</td>
             </tr>
             <tr>
               <td>2</td>
-              <td>c</td>
+              <td>b</td>
             </tr>
             <tr>
               <td>3</td>
+              <td>c</td>
+            </tr>
+            <tr>
+              <td>4</td>
               <td>a</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>b</td>
             </tr>
           </tbody>
         </table>
@@ -36,24 +44,8 @@
 </template>
 
 <script>
-
 export default {
   name: 'respuestas',
-  props: [],
-  mounted() {
-
-  },
-  data() {
-    return {
-
-    }
-  },
-  methods: {
-
-  },
-  computed: {
-
-  }
 }
 </script>
 

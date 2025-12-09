@@ -1,144 +1,141 @@
 <template>
-  <section class="card">
-    <div class="card-header">
-      <h2>Conversor de temperatura</h2>
-    </div>
+  <section class="card shadow-sm">
 
     <div class="card-body">
-      <form>
-        <!-- campo celsius-->
-        <div class="form-group">
-          <label for="temp">Temperatura en °C</label>
-          <input id="temp-c" type="number" class="form-control" placeholder="Ingrese la temperatura"
-            v-model.number="formData.temp">
+      <form class="row gy-3">
+
+        <!-- pesos -->
+        <div class="col-12">
+          <label class="form-label">Ingrese monto $</label>
+          <input
+            type="number"
+            class="form-control w-25"
+            v-model.number="pesos"
+          >
         </div>
 
-        <div class="form-group">
-          <label for="temp-f">Conversión en °F</label>
-          <p v-show="true" :style="{ color: colorTemp }">{{ conversionFahrenheit }}</p>
+        <!-- cotizacion + checkbox -->
+        <div class="col-12">
+          <div class="d-flex align-items-end gap-3">
+
+            <!-- dolar -->
+            <div class="flex-column">
+              <label class="form-label">Valor del dólar en $</label>
+              <input
+                type="number"
+                class="form-control w-100"
+                v-model.number="dolar"
+                :disabled="autoUpdate"
+              >
+            </div>
+
+            <!-- checkbox -->
+            <div class="form-check mt-4">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                v-model="autoUpdate"
+                id="autoCheck"
+              >
+              <label class="form-check-label" for="autoCheck">
+                Auto
+              </label>
+            </div>
+
+            <!-- timestamp -->
+            <div v-if="autoUpdate && timestamp" class="text-muted small mt-4">
+              {{ timestamp }}
+            </div>
+
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="temp-k">Conversión en °K</label>
-          <p v-show="true" :style="{ color: colorTemp }">{{ conversionKelvin }}</p>
+        <!-- resultado -->
+        <div class="col-12">
+          <label class="form-label">Valor convertido USD</label>
+          <p class="fs-4 fw-semibold">
+            {{ resultadoUSD }}
+          </p>
         </div>
 
       </form>
-
-
-
     </div>
 
   </section>
-
-
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
-  name: 'Conversor',
+  name: "Conversor",
 
   data() {
     return {
-      // estado local
-      formData: this.getInicialData(),
-      formDirty: this.getInicialData(),
+      pesos: null,
+      dolar: null,
+      autoUpdate: false,
+      timer: null,
+      timestamp: ""
     };
   },
-  computed: {
-    // propiedades derivadas
-    colorTemp() {
-      const t = this.formData.temp
-      if (t <= 0) return 'blue'
-      if (t > 0 && t < 15) return 'magenta'
-      return 'red'
-    },
-    conversionFahrenheit() {
-      const temp = this.formData.temp
-      if (temp === null || temp === '') {
-        return ''
-      }
 
-      const fahrenheit = (temp * 9) / 5 + 32
-      return `${fahrenheit.toFixed(2)} °F`
-    },
-    conversionKelvin() {
-      const temp = this.formData.temp
-      if (temp === null || temp === '') {
-        return ''
-      }
-      const kelvin = temp + 273.15
-      return `${kelvin.toFixed(2)} °K`
-    },
+  computed: {
+    resultadoUSD() {
+      if (!this.pesos || !this.dolar) return "";
+      const r = this.pesos / this.dolar;
+      return r.toFixed(2);
+    }
   },
 
   watch: {
-
-  },
-  methods: {
-    getInicialData() {
-      return {
-        temp: null,
+    autoUpdate(newVal) {
+      if (newVal) {
+        this.startAutoUpdate();
+      } else {
+        this.stopAutoUpdate();
       }
-    },
+    }
   },
-};
 
+  methods: {
+    startAutoUpdate() {
+      this.getCotizacion(); 
+      this.timer = setInterval(() => {
+        this.getCotizacion();
+      }, 2000);
+    },
+
+    stopAutoUpdate() {
+      clearInterval(this.timer);
+      this.timer = null;
+    },
+
+    async getCotizacion() {
+      try {
+        const url = "https://api.bluelytics.com.ar/v2/latest";
+        const resp = await axios.get(url);
+        const oficial = resp.data?.oficial?.value_sell;
+
+        if (oficial) {
+          this.dolar = oficial;
+          this.timestamp = new Date().toLocaleString();
+        }
+      } catch (err) {
+        console.error("Error obteniendo dólar:", err);
+      }
+    }
+  },
+
+  beforeUnmount() {
+    this.stopAutoUpdate();
+  }
+};
 </script>
 
 <style scoped>
-.card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  background-color: #f8f9fa;
-}
-
-.card-header {
-  background: #066782;
-  color: white;
-  padding: 1rem 1.5rem;
-  border-bottom: none;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-
-.card-body {
-  padding: 2rem;
-}
-
-/* ------------------------------------------------------------------ */
-/* CLASES DEL FORMULARIO */
-
-.form-group {
-  margin-bottom: 1.5rem;
-}
-
 .form-control {
   border-radius: 8px;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  width: 100%; 
-  padding: 0.375rem 0.75rem; 
-  border: 1px solid #ced4da; 
+  border-color: black;
 }
-
-.form-control:focus {
-  border-color: #00c6ff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 198, 255, 0.25);
-  outline: none; 
-}
-
-
-.form-group p {
-  min-height: 1.2em; 
-  margin-top: 0.5rem; 
-  margin-bottom: 0;
-  font-size: 1.1rem;
-}
-
-
 </style>

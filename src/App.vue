@@ -3,14 +3,15 @@
     <div class="card">
       <div class="card-header">
         <header>
-          <h2>Parcial de Agustín Rojas</h2>
+          <h2>Final de Agustín Rojas</h2>
         </header>
       </div>
 
       <div class="card-body">
         <main>
-          <Conversor />
-          <Respuestas />
+          <Navbar />
+
+          <RouterView />
 
         </main>
       </div>
@@ -19,15 +20,13 @@
 </template>
 
 <script>
-  import Conversor from './components/Conversor.vue'
-  import Respuestas from './components/Respuestas.vue'
+  import Navbar from './components/Navbar.vue'
 
 
   export default {
     name: 'App',
     components: {
-      Conversor,
-      Respuestas,
+      Navbar,
     }
   }
 
